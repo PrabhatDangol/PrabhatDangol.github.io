@@ -933,3 +933,167 @@ function closeMobile(){document.getElementById('mobileMenu').classList.remove('o
 </script>
 </body>
 </html>
+<style>
+:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+section[id]{scroll-margin-top:70px}
+.nav-links a.active{color:var(--cyan)}
+#progress{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--aurora);transform-origin:0 50%;transform:scaleX(0);z-index:250}
+
+/* Products */
+#services .services-grid{gap:28px;background:none;max-width:1100px;margin:0 auto}
+#services .services-grid .service-card{--accent:var(--cyan);flex-direction:column;gap:0;border:1px solid var(--border-s);border-radius:14px;transition:transform .35s,border-color .35s,opacity .8s}
+#services .services-grid .service-card.lifestyle{--accent:var(--gold)}
+#services .services-grid .service-card.visible:hover{transform:translateY(-6px);border-color:var(--accent)}
+#services .services-grid .service-card .card-img-wrap{width:100%;max-height:none;aspect-ratio:4/5;margin-bottom:28px;background:var(--deep)}
+#services .services-grid .service-card .card-img-wrap img{width:100%;height:100%;object-fit:contain}
+.service-icon,.service-card .service-num{color:var(--accent)}
+.service-desc{font-size:.95rem;color:var(--silver)}
+.inside{font-weight:500;color:var(--accent);margin-bottom:6px}
+.service-card .service-features li{font-size:.88rem}
+.service-price-row{flex-wrap:wrap;gap:16px}
+.btn-buy{flex:1;min-width:160px;padding:15px;border-color:var(--accent);color:var(--accent)}
+.checkout-note{font-size:.75rem;color:var(--silver);margin-top:12px}
+
+/* Carousel */
+#reviews{overflow:hidden}
+#reviews .reviews-header{margin:0 auto 40px;text-align:center}
+#reviews .divider{margin-inline:auto}
+#reviews .reviews-grid.car{display:grid;grid-template-columns:1fr;background:none;perspective:1200px;touch-action:pan-y;user-select:none;cursor:grab;--drag:0px}
+.car .review-card{grid-area:1/1;justify-self:center;width:min(480px,80%);border:1px solid var(--border);border-radius:14px;padding:36px 30px;opacity:0;visibility:hidden;transform:translateX(var(--drag)) scale(.7);transition:transform .55s cubic-bezier(.22,.7,.2,1),opacity .55s,visibility .55s}
+.car .review-card[data-pos="0"]{opacity:1;visibility:visible;z-index:3;border-color:rgba(180,79,255,.45);transform:translateX(var(--drag))}
+.car .review-card[data-pos="-1"],.car .review-card[data-pos="1"]{opacity:.35;visibility:visible;z-index:2;cursor:pointer}
+.car .review-card[data-pos="-1"]{transform:translateX(calc(-78% + var(--drag))) scale(.84) rotateY(14deg)}
+.car .review-card[data-pos="1"]{transform:translateX(calc(78% + var(--drag))) scale(.84) rotateY(-14deg)}
+.car.dragging .review-card{transition:none}
+.car .review-quote{font-size:1rem}
+.car-nav{display:flex;justify-content:center;align-items:center;gap:24px;margin-top:28px;color:var(--silver)}
+.car-nav button{width:48px;height:48px;border-radius:50%;border:1px solid var(--border);background:var(--charcoal);color:var(--white);font-size:18px;cursor:pointer}
+.car-nav button:hover{border-color:var(--cyan)}
+
+/* Coaching */
+#coaching{padding:120px 24px;text-align:center;border-top:1px solid var(--border);background:radial-gradient(ellipse 60% 70% at 50% 100%,rgba(180,79,255,.2),transparent 70%)}
+#coaching p{max-width:560px;margin:0 auto;color:var(--silver);line-height:1.8}
+#coaching ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1000px;margin:52px auto;text-align:left}
+#coaching li{border-top:1px solid var(--gold);padding-top:18px;color:var(--silver);font-size:.88rem;line-height:1.7}
+#coaching li b{display:block;color:var(--white);font-size:1rem;font-weight:500;margin-bottom:6px}
+#coaching .btn-primary{padding:18px 40px}
+
+@media(max-width:860px){#coaching ul{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){#coaching{padding:80px 20px}#coaching ul{grid-template-columns:1fr}}
+@media(hover:none),(pointer:coarse){.cursor,.cursor-ring{display:none}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+  #particles{display:none}.reveal{opacity:1;transform:none}
+}
+</style>
+<script>
+(() => {
+  const $ = (s, c = document) => c.querySelector(s);
+  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+
+  // Never leave visitors stuck on the loader if an image is slow
+  setTimeout(() => $('#loader')?.classList.add('gone'), 3500);
+
+  // Product cards
+  $$('#services .service-card').forEach(card => {
+    if (/lifestyle/i.test($('.service-name', card).textContent)) card.classList.add('lifestyle');
+    $('.service-features', card).insertAdjacentHTML('beforebegin', '<p class="inside">What’s inside</p>');
+    $('.price-type', card).textContent = 'Let’s start today';
+    $('.card-content', card).insertAdjacentHTML('beforeend', '<p class="checkout-note">Checkout on Gumroad</p>');
+  });
+
+  // Coaching section, reusing the WhatsApp link already in the page
+  const contact = $('#contact');
+  const wa = $('#contact a[href*="wa.me"]')?.href;
+  if (contact && wa) {
+    const benefits = [
+      ['Personalized training plans', 'Built around your body, goals and schedule.'],
+      ['Calisthenics skill development', 'Progressions toward muscle-ups, handstands, levers and planche.'],
+      ['Progress tracking', 'Your plan is adjusted based on what you can actually do.'],
+      ['Direct guidance and support', 'You work with Prabhat personally.']
+    ].map(([t, d]) => `<li><b>${t}</b>${d}</li>`).join('');
+    contact.insertAdjacentHTML('afterend', `<section id="coaching">
+      <h2 class="section-title">Ready to transform yourself?</h2><div class="divider" style="margin-inline:auto"></div>
+      <p>1-on-1 coaching with a plan made for you, not a template. Message me and we’ll talk about where you are and where you want to be.</p>
+      <ul>${benefits}</ul>
+      <a class="btn-primary" href="${wa}" target="_blank" rel="noopener">Start your transformation</a></section>`);
+    $$('a[href="#contact"]').forEach(a => a.setAttribute('href', '#coaching'));
+    $('.section-label', contact).textContent = 'Contact';
+    $('.section-title', contact).textContent = 'Get in touch';
+  }
+
+  // Review carousel, built from the existing cards
+  const track = $('.reviews-grid');
+  const cards = track ? $$('.review-card', track) : [];
+  if (cards.length > 2) {
+    const n = cards.length;
+    let i = 0, startX = null, dx = 0, moved = false;
+    track.classList.add('car');
+    track.tabIndex = 0;
+    track.setAttribute('role', 'region');
+    track.setAttribute('aria-label', 'Testimonials. Use arrow keys to browse.');
+    cards.forEach(c => c.classList.remove('reveal', 'reveal-delay-1', 'reveal-delay-2', 'reveal-delay-3', 'reveal-delay-4'));
+    track.insertAdjacentHTML('afterend', '<div class="car-nav"><button type="button" aria-label="Previous review">←</button><span aria-live="polite"></span><button type="button" aria-label="Next review">→</button></div>');
+    const nav = track.nextElementSibling;
+    const [prev, next] = $$('button', nav);
+    const show = k => {
+      i = (k + n) % n;
+      cards.forEach((c, j) => {
+        let p = (j - i + n) % n;
+        if (p > n / 2) p -= n;
+        c.dataset.pos = p;
+        c.setAttribute('aria-hidden', p !== 0);
+      });
+      $('span', nav).textContent = `${i + 1} / ${n}`;
+    };
+    prev.onclick = () => show(i - 1);
+    next.onclick = () => show(i + 1);
+    track.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') show(i - 1);
+      if (e.key === 'ArrowRight') show(i + 1);
+    });
+    track.addEventListener('pointerdown', e => { startX = e.clientX; dx = 0; moved = false; });
+    window.addEventListener('pointermove', e => {
+      if (startX === null) return;
+      dx = e.clientX - startX;
+      if (Math.abs(dx) > 8) { moved = true; track.classList.add('dragging'); track.style.setProperty('--drag', dx * .6 + 'px'); }
+    });
+    const end = e => {
+      if (startX === null) return;
+      startX = null;
+      track.classList.remove('dragging');
+      track.style.setProperty('--drag', '0px');
+      if (e.type === 'pointerup' && Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    cards.forEach((c, j) => c.addEventListener('click', () => { if (!moved) show(j); }));
+    show(0);
+  }
+
+  // Keyboard-friendly mobile menu
+  const burger = $('#hamburger'), menu = $('#mobileMenu');
+  burger.tabIndex = 0;
+  burger.setAttribute('role', 'button');
+  burger.setAttribute('aria-label', 'Open menu');
+  burger.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); burger.click(); $('#mobileClose').focus(); }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.classList.remove('open'); });
+
+  // Scroll progress and active nav link
+  document.body.insertAdjacentHTML('afterbegin', '<div id="progress" aria-hidden="true"></div>');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $('#progress').style.transform = `scaleX(${max ? scrollY / max : 0})`;
+    let current = '';
+    $$('section[id]').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) current = s.id; });
+    $$('.nav-links a').forEach(a => a.classList.toggle('active', a.hash === '#' + current));
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const year = $('footer div');
+  if (year) year.innerHTML = year.innerHTML.replace('2025', new Date().getFullYear());
+})();
+</script>
